@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💳 Payment Demo - Cultura Builder</title>
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a25;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --success: #22c55e;
+            --border: #2a2a3a;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-left: 30px;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover { color: var(--text-primary); }
+        
+        .btn-admin {
+            background: var(--accent);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-left: 30px;
+            transition: background 0.3s;
+        }
+        
+        .btn-admin:hover { background: var(--accent-hover); }
+        
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 100px 20px;
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff, #a0a0b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+        
+        /* Pricing Cards */
+        .pricing {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 60px 20px;
+            flex-wrap: wrap;
+        }
+        
+        .price-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            width: 320px;
+            text-align: center;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        
+        .price-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+        }
+        
+        .price-card.featured {
+            border-color: var(--accent);
+            position: relative;
+        }
+        
+        .price-card.featured::before {
+            content: '⭐ POPULAR';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .price-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .price-card .price {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .price-card .price span {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .price-card ul {
+            list-style: none;
+            margin: 30px 0;
+            text-align: left;
+        }
+        
+        .price-card ul li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        
+        .price-card ul li::before {
+            content: '✓ ';
+            color: var(--success);
+        }
+        
+        .btn-buy {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-buy:hover { background: var(--accent-hover); }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal.active { display: flex; }
+        
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal-content h2 { margin-bottom: 20px; }
+        
+        .pix-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .pix-qr {
+            width: 200px;
+            height: 200px;
+            background: #f0f0f0;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 4rem;
+        }
+        
+        .pix-code {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 15px;
+        }
+        
+        .btn-copy {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 1rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 10px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        /* Admin Panel */
+        #admin-panel {
+            display: none;
+            padding: 40px;
+        }
+        
+        #admin-panel.active { display: block; }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .admin-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+        }
+        
+        .admin-card h3 {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .btn-save {
+            width: 100%;
+            padding: 12px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-item .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        .stat-item .label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* Login Modal */
+        #login-modal .modal-content {
+            max-width: 400px;
+        }
+        
+        #login-modal input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+        }
+        
+        .demo-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            z-index: 100;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            nav { padding: 15px 20px; flex-wrap: wrap; }
+            .nav-links { display: none; }
+            .pricing { padding: 30px 10px; }
+            .price-card { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">🚀 CulturaBuilder Pro</div>
+        <div class="nav-links">
+            <a href="#pricing">Planos</a>
+            <a href="#" onclick="showLogin()">Entrar</a>
+            <a href="#" class="btn-admin" onclick="showLogin()">Admin</a>
+        </div>
+    </nav>
+    
+    <main id="main-content">
+        <section class="hero">
+            <h1>Transforme seu conhecimento em receita</h1>
+            <p>Plataforma completa para criadores de conteúdo monetizarem suas habilidades com cursos, mentorias e comunidades.</p>
+        </section>
+        
+        <section class="pricing" id="pricing">
+            <div class="price-card">
+                <h3>Starter</h3>
+                <div class="price">R$47<span>/mês</span></div>
+                <ul>
+                    <li>1 Curso publicado</li>
+                    <li>Até 100 alunos</li>
+                    <li>Suporte por email</li>
+                    <li>Certificados básicos</li>
+                </ul>
+                <button class="btn-buy" onclick="openPayment('Starter', 47)">Assinar Agora</button>
+            </div>
+            
+            <div class="price-card featured">
+                <h3>Pro</h3>
+                <div class="price">R$97<span>/mês</span></div>
+                <ul>
+                    <li>Cursos ilimitados</li>
+                    <li>Até 1.000 alunos</li>
+                    <li>Suporte prioritário</li>
+                    <li>Comunidade exclusiva</li>
+                    <li>Analytics avançado</li>
+                </ul>
+                <button class="btn-buy" onclick="openPayment('Pro', 97)">Assinar Agora</button>
+            </div>
+            
+            <div class="price-card">
+                <h3>Enterprise</h3>
+                <div class="price">R$297<span>/mês</span></div>
+                <ul>
+                    <li>Tudo do Pro +</li>
+                    <li>Alunos ilimitados</li>
+                    <li>White-label</li>
+                    <li>API access</li>
+                    <li>Gerente de sucesso</li>
+                </ul>
+                <button class="btn-buy" onclick="openPayment('Enterprise', 297)">Assinar Agora</button>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Admin Panel -->
+    <section id="admin-panel">
+        <div class="admin-header">
+            <h2>⚙️ Painel Administrativo</h2>
+            <button onclick="logout()" style="background: var(--border); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer;">Sair</button>
+        </div>
+        
+        <div class="admin-grid">
+            <div class="admin-card">
+                <h3>📊 Estatísticas</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="value" id="stat-vendas">156</div>
+                        <div class="label">Vendas</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value" id="stat-receita">R$15.2k</div>
+                        <div class="label">Receita</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value" id="stat-taxa">2.3%</div>
+                        <div class="label">Conversão</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="admin-card">
+                <h3>💳 Configurações PIX</h3>
+                <div class="form-group">
+                    <label>Tipo de Chave</label>
+                    <select id="pix-tipo">
+                        <option value="cpf">CPF</option>
+                        <option value="cnpj">CNPJ</option>
+                        <option value="email">Email</option>
+                        <option value="telefone">Telefone</option>
+                        <option value="aleatoria">Chave Aleatória</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Chave PIX</label>
+                    <input type="text" id="pix-chave" placeholder="Sua chave PIX">
+                </div>
+                <div class="form-group">
+                    <label>Nome do Beneficiário</label>
+                    <input type="text" id="pix-nome" placeholder="Nome que aparece no PIX">
+                </div>
+                <button class="btn-save" onclick="savePix()">💾 Salvar Configurações</button>
+            </div>
+            
+            <div class="admin-card">
+                <h3>🏦 Dados Bancários</h3>
+                <div class="form-group">
+                    <label>Banco</label>
+                    <select id="banco">
+                        <option value="">Selecione o banco</option>
+                        <option value="001">Banco do Brasil</option>
+                        <option value="033">Santander</option>
+                        <option value="104">Caixa Econômica</option>
+                        <option value="237">Bradesco</option>
+                        <option value="341">Itaú</option>
+                        <option value="077">Inter</option>
+                        <option value="260">Nubank</option>
+                        <option value="290">PagBank</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Agência</label>
+                    <input type="text" id="agencia" placeholder="0000">
+                </div>
+                <div class="form-group">
+                    <label>Conta</label>
+                    <input type="text" id="conta" placeholder="00000-0">
+                </div>
+                <button class="btn-save" onclick="saveBank()">💾 Salvar Dados</button>
+            </div>
+            
+            <div class="admin-card">
+                <h3>📦 Produtos</h3>
+                <div class="form-group">
+                    <label>Nome do Produto</label>
+                    <input type="text" id="produto-nome" placeholder="Ex: Curso Completo">
+                </div>
+                <div class="form-group">
+                    <label>Preço (R$)</label>
+                    <input type="number" id="produto-preco" placeholder="97">
+                </div>
+                <div class="form-group">
+                    <label>Descrição</label>
+                    <input type="text" id="produto-desc" placeholder="Descrição curta">
+                </div>
+                <button class="btn-save" onclick="saveProduct()">➕ Adicionar Produto</button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Payment Modal -->
+    <div class="modal" id="payment-modal">
+        <div class="modal-content">
+            <h2>💳 Pagamento via PIX</h2>
+            <p id="payment-plan">Plano: Pro - R$97/mês</p>
+            <div class="pix-box">
+                <div class="pix-qr">📱</div>
+                <p style="color: #333;">Escaneie o QR Code ou copie o código</p>
+            </div>
+            <div class="pix-code" id="pix-code">
+                00020126580014br.gov.bcb.pix0136demo-chave-pix-exemplo-educacional5204000053039865802BR5925CULTURA BUILDER DEMO6009SAO PAULO62140510DEMO12345663047B3D
+            </div>
+            <button class="btn-copy" onclick="copyPix()">📋 Copiar Código PIX</button><br>
+            <button class="close-modal" onclick="closePayment()">Fechar</button>
+        </div>
+    </div>
+    
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <h2>🔐 Acesso Admin</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">Demo: admin / admin123</p>
+            <input type="text" id="login-user" placeholder="Usuário">
+            <input type="password" id="login-pass" placeholder="Senha">
+            <button class="btn-buy" onclick="doLogin()" style="margin-top: 15px;">Entrar</button><br>
+            <button class="close-modal" onclick="closeLogin()" style="margin-top: 10px;">Cancelar</button>
+        </div>
+    </div>
+    
+    <div class="demo-badge">🎓 Demo Educacional</div>
+    
+    <footer>
+        <p>Criado por Lobo 🐺 | Cultura Builder</p>
+        <p style="margin-top: 10px; font-size: 0.85rem; color: var(--text-secondary);">
+            ⚠️ Este é um projeto educacional/demonstrativo. Não processa pagamentos reais.
+        </p>
+    </footer>
+
+    <script>
+        // Estado da aplicação
+        let config = {
+            pix: { tipo: 'cpf', chave: '', nome: '' },
+            banco: { codigo: '', agencia: '', conta: '' },
+            produtos: []
+        };
+        
+        // Carregar config do localStorage
+        function loadConfig() {
+            const saved = localStorage.getItem('payment-demo-config');
+            if (saved) {
+                config = JSON.parse(saved);
+                // Preencher campos
+                document.getElementById('pix-tipo').value = config.pix.tipo;
+                document.getElementById('pix-chave').value = config.pix.chave;
+                document.getElementById('pix-nome').value = config.pix.nome;
+                document.getElementById('banco').value = config.banco.codigo;
+                document.getElementById('agencia').value = config.banco.agencia;
+                document.getElementById('conta').value = config.banco.conta;
+            }
+        }
+        
+        // Salvar config
+        function saveConfig() {
+            localStorage.setItem('payment-demo-config', JSON.stringify(config));
+        }
+        
+        // Payment Modal
+        function openPayment(plan, price) {
+            document.getElementById('payment-plan').textContent = `Plano: ${plan} - R$${price}/mês`;
+            document.getElementById('payment-modal').classList.add('active');
+        }
+        
+        function closePayment() {
+            document.getElementById('payment-modal').classList.remove('active');
+        }
+        
+        function copyPix() {
+            const code = document.getElementById('pix-code').textContent;
+            navigator.clipboard.writeText(code);
+            alert('✅ Código PIX copiado!');
+        }
+        
+        // Login
+        function showLogin() {
+            document.getElementById('login-modal').classList.add('active');
+        }
+        
+        function closeLogin() {
+            document.getElementById('login-modal').classList.remove('active');
+        }
+        
+        function doLogin() {
+            const user = document.getElementById('login-user').value;
+            const pass = document.getElementById('login-pass').value;
+            
+            if (user === 'admin' && pass === 'admin123') {
+                closeLogin();
+                document.getElementById('main-content').style.display = 'none';
+                document.getElementById('admin-panel').classList.add('active');
+                loadConfig();
+            } else {
+                alert('❌ Credenciais inválidas!\nDemo: admin / admin123');
+            }
+        }
+        
+        function logout() {
+            document.getElementById('admin-panel').classList.remove('active');
+            document.getElementById('main-content').style.display = 'block';
+        }
+        
+        // Save functions
+        function savePix() {
+            config.pix = {
+                tipo: document.getElementById('pix-tipo').value,
+                chave: document.getElementById('pix-chave').value,
+                nome: document.getElementById('pix-nome').value
+            };
+            saveConfig();
+            alert('✅ Configurações PIX salvas!');
+        }
+        
+        function saveBank() {
+            config.banco = {
+                codigo: document.getElementById('banco').value,
+                agencia: document.getElementById('agencia').value,
+                conta: document.getElementById('conta').value
+            };
+            saveConfig();
+            alert('✅ Dados bancários salvos!');
+        }
+        
+        function saveProduct() {
+            const produto = {
+                nome: document.getElementById('produto-nome').value,
+                preco: document.getElementById('produto-preco').value,
+                desc: document.getElementById('produto-desc').value
+            };
+            config.produtos.push(produto);
+            saveConfig();
+            alert('✅ Produto adicionado!');
+            // Limpar campos
+            document.getElementById('produto-nome').value = '';
+            document.getElementById('produto-preco').value = '';
+            document.getElementById('produto-desc').value = '';
+        }
+        
+        // Inicializar
+        loadConfig();
+    </script>
+</body>
+</html>
